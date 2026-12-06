@@ -10,6 +10,7 @@ class Canteen extends Model
     protected $fillable = [
         'name',
         'slug',
+        'owner_username',
         'owner_password',
         'location',
         'open_hours',
@@ -18,6 +19,17 @@ class Canteen extends Model
         'image_url',
         'is_open',
     ];
+
+    protected $hidden = [
+        'owner_password',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'is_open' => 'boolean',
+        ];
+    }
 
     public function menus(): HasMany
     {

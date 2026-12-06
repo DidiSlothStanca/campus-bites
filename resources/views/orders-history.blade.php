@@ -1,257 +1,414 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Order History & Notifications — CampusBites</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --bg-main: #FCF9F8;
-            --surface: #FFFFFF;
-            --maroon-dark: #2B060B;
-            --maroon-deep: #580C18;
-            --maroon-mid: #881337;
-            --crimson: #BE123C;
-            --gold: #B45309;
-            --gold-bright: #FBBF24;
-            --gold-soft: #FEF3C7;
-            --ink: #1C0D10;
-            --muted: #6B5357;
-            --border: #EADADD;
-        }
+@extends('layouts.app')
 
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            background-color: var(--bg-main);
-            background-image:
-                radial-gradient(circle at 12% 10%, rgba(190, 18, 60, 0.05), transparent 35%),
-                radial-gradient(circle at 88% 85%, rgba(217, 119, 6, 0.06), transparent 35%);
-            color: var(--ink);
-            padding: 28px 20px 64px;
-            line-height: 1.5;
-        }
+@section('title', 'Your Orders — CampusBites')
 
-        .wrap { max-width: 940px; margin: 0 auto; }
+@push('styles')
+<style>
+    .notif-item {
+        display: flex;
+        gap: 9px;
+        padding: 10px 12px;
+        margin-bottom: 8px;
+        border-left: 3px solid var(--accent);
+        border-radius: 0 5px 5px 0;
+        background: var(--tint-rose-strong);
+        color: var(--heading);
+        font-size: 12.5px;
+        line-height: 1.5;
+    }
 
-        .top {
-            background: linear-gradient(135deg, #2B060B 0%, #6D0F24 60%, #881337 100%);
-            color: #FFFDFC;
-            padding: 24px 28px;
-            border-radius: 20px;
-            border: 1px solid rgba(251, 191, 36, 0.28);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 14px;
-            margin-bottom: 22px;
-            box-shadow: 0 18px 34px -14px rgba(43, 6, 11, 0.42);
-        }
-        .top h1 { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
-        .top p { font-size: 13px; color: #F5DFE3; margin-top: 2px; }
+    .notif-item:last-child { margin-bottom: 0; }
+    .notif-item > i { margin-top: 3px; color: var(--accent); font-size: 11px; }
+    .notif-code { color: var(--accent); font-size: 10.5px; font-weight: 600; display: block; margin-bottom: 1px; }
 
-        .top-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-        .btn {
-            padding: 9px 15px;
-            border-radius: 10px;
-            background: linear-gradient(135deg, #F59E0B, #D97706);
-            color: #2B060B;
-            text-decoration: none;
-            font-weight: 800;
-            font-size: 13px;
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
-        }
-        .btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 18px rgba(245, 158, 11, 0.35);
-        }
-        .btn-outline {
-            padding: 9px 14px;
-            border-radius: 10px;
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            color: #FFFDFC;
-            text-decoration: none;
-            font-weight: 700;
-            font-size: 13px;
-            transition: background 0.15s ease, border-color 0.15s ease;
-        }
-        .btn-outline:hover {
-            background: rgba(255, 255, 255, 0.08);
-            border-color: var(--gold-bright);
-        }
+    .section-title {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 22px 0 12px;
+        color: var(--heading);
+        font-size: 17px;
+        font-weight: 700;
+    }
 
-        .alert-success {
-            background: #ECFDF5;
-            color: #065F46;
-            border: 1px solid #6EE7B7;
-            padding: 12px 16px;
-            border-radius: 12px;
-            font-weight: 700;
-            margin-bottom: 18px;
-            font-size: 14px;
-        }
+    .section-title i { color: var(--accent-strong); font-size: 14px; }
 
-        .card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 18px;
-            padding: 22px;
-            margin-bottom: 16px;
-            box-shadow: 0 6px 18px -8px rgba(43, 6, 11, 0.08);
-            transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease, border-color 0.24s ease;
-        }
-        .card:hover {
-            transform: translateY(-3px);
-            border-color: #E2C5CB;
-            box-shadow: 0 14px 26px -10px rgba(136, 19, 55, 0.16);
-        }
+    .order-card { padding: 18px; margin-bottom: 12px; }
 
-        .notif {
-            background: #FFF1F2;
-            border-left: 4px solid var(--maroon-mid);
-            padding: 12px 16px;
-            border-radius: 10px;
-            margin-bottom: 10px;
-            font-size: 13px;
-            color: #2B060B;
-        }
-        .notif:last-child { margin-bottom: 0; }
+    .order-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
 
-        .badge {
-            display: inline-block;
-            padding: 5px 12px;
-            border-radius: 999px;
-            font-size: 11px;
-            font-weight: 800;
-            font-family: 'JetBrains Mono', monospace;
-        }
-        .badge-pending { background: #FEF3C7; color: #92400E; }
-        .badge-preparing { background: #E0F2FE; color: #075985; }
-        .badge-ready { background: #D1FAE5; color: #065F46; }
+    .order-code { color: var(--heading); font-size: 13px; font-weight: 600; }
+    .order-canteen { margin-top: 2px; color: var(--accent); font-size: 15px; font-weight: 700; }
 
-        .meta-line {
-            font-size: 12px;
-            color: var(--muted);
-            margin-top: 4px;
-        }
-        .order-items {
-            margin: 12px 0 12px 20px;
-            font-size: 13px;
-            color: #2B060B;
-        }
-        .order-items li { margin-bottom: 4px; }
-        .order-footer {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding-top: 10px;
-            border-top: 1px dashed var(--border);
-            font-size: 14px;
-            font-weight: 800;
-            color: var(--maroon-mid);
-        }
-        .mono { font-family: 'JetBrains Mono', monospace; }
-    </style>
-</head>
-<body>
-    <div class="wrap">
-        <div class="top">
+    .order-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 3px 12px;
+        margin-top: 6px;
+        color: var(--muted);
+        font-size: 11.5px;
+    }
+
+    .order-meta span { display: inline-flex; align-items: flex-start; gap: 4px; }
+    .order-meta i { margin-top: 2px; color: var(--icon-muted); font-size: 10px; }
+    .order-meta strong { color: var(--heading); font-weight: 600; }
+
+    .order-items {
+        list-style: none;
+        margin: 11px 0 0;
+        padding: 0;
+        border-top: 1px solid var(--line-soft);
+    }
+
+    .order-items li {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 7px 0;
+        border-bottom: 1px solid var(--line-soft);
+        color: var(--ink);
+        font-size: 12.5px;
+    }
+
+    .order-items .item-name { flex: 1; }
+    .order-items .item-price { flex-shrink: 0; font-size: 12px; font-weight: 600; }
+
+    .order-note {
+        display: flex;
+        align-items: flex-start;
+        gap: 6px;
+        margin-top: 9px;
+        color: var(--accent-strong);
+        font-size: 11.5px;
+        font-weight: 600;
+    }
+
+    .order-note i { margin-top: 2px; font-size: 10px; }
+
+    .order-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-top: 10px;
+        padding-top: 10px;
+        border-top: 1px solid var(--border);
+        color: var(--heading);
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .order-footer .mono { color: var(--accent); font-size: 13px; }
+
+    .badge-completed { background: var(--success-bg); color: var(--success-fg); }
+    .badge-cancelled { background: var(--danger-bg); color: var(--danger-fg); }
+
+    .order-badges { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
+
+    .payment-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 3px 8px;
+        border-radius: 999px;
+        font-size: 9.5px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+    }
+
+    .payment-pill.is-unpaid { background: var(--badge-pending-bg); color: var(--badge-pending-fg); }
+    .payment-pill.is-pending_verification { background: var(--badge-preparing-bg); color: var(--badge-preparing-fg); }
+    .payment-pill.is-paid { background: var(--badge-ready-bg); color: var(--badge-ready-fg); }
+    .payment-pill.is-refunded { background: var(--danger-bg); color: var(--danger-fg); }
+
+    .order-timeline { display: flex; flex-direction: column; gap: 0; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line-soft); }
+    .timeline-row { position: relative; display: flex; gap: 8px; padding-bottom: 8px; }
+    .timeline-row:last-child { padding-bottom: 0; }
+    .timeline-row::before { content: ''; position: absolute; top: 14px; left: 5px; bottom: 0; width: 1px; background: var(--border); }
+    .timeline-row:last-child::before { display: none; }
+    .timeline-dot { position: relative; z-index: 1; width: 11px; height: 11px; flex-shrink: 0; margin-top: 2px; border: 2px solid var(--accent); border-radius: 50%; background: var(--surface); }
+    .timeline-row.is-done .timeline-dot { background: var(--accent); }
+    .timeline-body { min-width: 0; }
+    .timeline-body strong { display: block; color: var(--heading); font-size: 10.5px; }
+    .timeline-body span { display: block; color: var(--muted); font-size: 9.5px; line-height: 1.4; }
+
+    .order-extras { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .order-extras form { margin: 0; }
+    .proof-thumb { display: block; width: 62px; height: 46px; border: 1px solid var(--border); border-radius: 4px; object-fit: cover; }
+    .proof-note { color: var(--muted); font-size: 10px; }
+    .proof-form { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; padding: 7px; border: 1px dashed var(--border); border-radius: 5px; background: var(--surface-soft); }
+    .proof-form input[type="file"] { max-width: 180px; font-size: 9.5px; color: var(--muted); }
+    .cancel-reason { display: flex; align-items: flex-start; gap: 5px; margin-top: 8px; padding: 6px 8px; border-left: 2px solid var(--danger-fg); background: var(--danger-bg); color: var(--danger-fg); font-size: 10.5px; font-weight: 600; }
+    .cancel-reason i { margin-top: 2px; font-size: 9px; }
+
+    @media (max-width: 600px) {
+        .order-card { padding: 15px; }
+        .order-top { flex-direction: column; }
+        .order-meta { gap: 4px 10px; }
+        .order-badges { justify-content: flex-start; }
+    }
+</style>
+@endpush
+
+@section('content')
+    <div class="container container-narrow">
+        <div class="topbar">
             <div>
-                <h1>Order History &amp; Notifications</h1>
-                <p>Live status updates from Kantin Pojok, Kantin Bu Lilik, Kantin Family, and Kantin Pakde.</p>
+                <span class="eyebrow"><i class="fa-solid fa-receipt" aria-hidden="true"></i> Order history</span>
+                <h1>Your pre-orders</h1>
+                <p>
+                    @if ($student && !empty($student['name']))
+                        Signed in as <strong style="color: var(--header-text);">{{ $student['name'] }}</strong>. Updates from all four canteens.
+                    @else
+                        Status updates from all four canteens.
+                    @endif
+                </p>
             </div>
-            <div class="top-actions">
-                <a href="{{ route('owner.login') }}" class="btn-outline">🏪 Owner Login</a>
-                <a href="{{ route('home') }}" class="btn">+ Order More Meals</a>
+            <div class="topbar-actions">
+                <a href="{{ route('owner.login') }}" class="btn btn-on-dark">
+                    <i class="fa-solid fa-store" aria-hidden="true"></i> Owner sign-in
+                </a>
+                <a href="{{ route('home') }}" class="btn btn-gold">
+                    <i class="fa-solid fa-plus" aria-hidden="true"></i> Order again
+                </a>
             </div>
         </div>
 
-        @if (session('status'))
-            <div class="alert-success">✓ {{ session('status') }}</div>
-        @endif
+        <section class="card">
+            <div class="section-head">
+                <div>
+                    <h2><i class="fa-solid fa-bell" aria-hidden="true"></i> Notifications</h2>
+                    <p>Updates appear here as the kitchen moves your order along.</p>
+                </div>
+                <span class="section-note">
+                    {{ $notifications->count() ? $notifications->count() . ' ' . Str::plural('update', $notifications->count()) : 'Nothing new' }}
+                </span>
+            </div>
 
-        <div class="card">
-            <h2 style="font-size: 16px; font-weight: 800; color: var(--maroon-dark); margin-bottom: 12px;">
-                🔔 Live Canteen Notifications
-            </h2>
             @forelse ($notifications as $notif)
-                <div class="notif">
-                    <strong class="mono">[{{ $notif['code'] }} • {{ $notif['canteen'] }}]</strong>
-                    {{ $notif['message'] }}
+                @php
+                    $notifIcon = match ($notif['status']) {
+                        'Preparing' => 'fa-fire-burner',
+                        'Ready' => 'fa-circle-check',
+                        'Completed' => 'fa-circle-check',
+                        'Cancelled' => 'fa-ban',
+                        default => 'fa-hourglass-half',
+                    };
+                @endphp
+                <div class="notif-item">
+                    <i class="fa-solid {{ $notifIcon }}" aria-hidden="true"></i>
+                    <div>
+                        <span class="notif-code mono">{{ $notif['code'] }} &middot; {{ $notif['canteen'] }}</span>
+                        {{ $notif['message'] }}
+                    </div>
                 </div>
             @empty
-                <p style="font-size: 13px; color: var(--muted);">
-                    No notifications yet. Add meals to your cart and place a pre-order to receive live updates.
-                </p>
+                <div class="empty-state">
+                    <i class="fa-regular fa-bell" aria-hidden="true"></i>
+                    <strong>No notifications yet</strong>
+                    Place a pre-order to start receiving updates.
+                </div>
             @endforelse
-        </div>
+        </section>
 
-        <h2 style="font-size: 18px; font-weight: 800; color: var(--maroon-dark); margin: 20px 0 12px;">
-            Your Pre-Orders
-        </h2>
+        <h2 class="section-title"><i class="fa-solid fa-clipboard-list" aria-hidden="true"></i> Your orders</h2>
 
         @forelse ($orders as $order)
             @php
                 $badgeClass = match ($order->status) {
                     'Preparing' => 'badge-preparing',
                     'Ready' => 'badge-ready',
+                    'Completed' => 'badge-completed',
+                    'Cancelled' => 'badge-cancelled',
                     default => 'badge-pending',
                 };
+                $statusIcon = match ($order->status) {
+                    'Preparing' => 'fa-fire-burner',
+                    'Ready' => 'fa-circle-check',
+                    'Completed' => 'fa-circle-check',
+                    'Cancelled' => 'fa-ban',
+                    default => 'fa-hourglass-half',
+                };
+                $paymentLabel = ucfirst(str_replace('_', ' ', $order->payment_status));
+                $proofUrl = $order->payment_proof
+                    ? (\Illuminate\Support\Str::startsWith($order->payment_proof, ['http://', 'https://'])
+                        ? $order->payment_proof
+                        : '/' . ltrim($order->payment_proof, '/'))
+                    : null;
+                $canUploadProof = !in_array($order->payment_status, ['paid', 'refunded'], true) && $order->status !== 'Cancelled';
+                $timeline = $order->statusEvents->sortBy('created_at');
+                $typeIcon = match ($order->order_type) {
+                    'take_away' => 'fa-bag-shopping',
+                    'delivery' => 'fa-motorcycle',
+                    default => 'fa-utensils',
+                };
+                $paymentIcon = match ($order->payment_method) {
+                    'qris' => 'fa-qrcode',
+                    'e_wallet' => 'fa-wallet',
+                    default => 'fa-money-bill-wave',
+                };
             @endphp
-            <div class="card">
-                <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px;">
+
+            <article class="card order-card">
+                <div class="order-top">
                     <div>
-                        <strong class="mono" style="color: var(--maroon-dark);">{{ $order->order_code }}</strong>
-                        — <strong style="font-size: 16px; color: var(--maroon-mid);">{{ $order->canteen->name }}</strong>
-                        <div class="meta-line">
-                            Ordered Under: <strong>{{ $order->student_name }}</strong>
+                        <div class="order-code mono">{{ $order->order_code }}</div>
+                        <div class="order-canteen">{{ $order->canteen->name }}</div>
+                        <div class="order-meta">
+                            <span><i class="fa-regular fa-user" aria-hidden="true"></i> <strong>{{ $order->student_name }}</strong></span>
                             @if ($order->student_id_number)
-                                ({{ $order->student_id_number }})
+                                <span><i class="fa-regular fa-id-card" aria-hidden="true"></i> {{ $order->student_id_number }}</span>
                             @endif
-                            • Mode: <strong>{{ strtoupper(str_replace('_', ' ', $order->order_type)) }}</strong>
-                            • Time: <strong>{{ $order->pickup_time }}</strong>
-                            • Payment: <strong>{{ strtoupper(str_replace('_', ' ', $order->payment_method)) }}</strong>
+                            <span><i class="fa-solid {{ $typeIcon }}" aria-hidden="true"></i> <strong>{{ ucfirst(str_replace('_', ' ', $order->order_type)) }}</strong></span>
+                            <span><i class="fa-regular fa-clock" aria-hidden="true"></i> <strong>{{ $order->pickup_time }}</strong></span>
+                            <span><i class="fa-solid {{ $paymentIcon }}" aria-hidden="true"></i> <strong>{{ strtoupper(str_replace('_', ' ', $order->payment_method)) }}</strong></span>
+                            @if ($order->delivery_location)
+                                <span><i class="fa-solid fa-location-dot" aria-hidden="true"></i> {{ $order->delivery_location }}</span>
+                            @endif
                         </div>
-                        @if ($order->delivery_location)
-                            <div class="meta-line" style="color: var(--maroon-dark);">
-                                📍 Location / From–To: <strong>{{ $order->delivery_location }}</strong>
-                            </div>
-                        @endif
                     </div>
-                    <span class="badge {{ $badgeClass }}">Status: {{ $order->status }}</span>
+                    <div class="order-badges">
+                        <span class="badge {{ $badgeClass }}">
+                            <i class="fa-solid {{ $statusIcon }}" aria-hidden="true"></i>
+                            {{ $order->status }}
+                        </span>
+                        <span class="payment-pill is-{{ $order->payment_status }}">
+                            <i class="fa-solid fa-wallet" aria-hidden="true"></i>
+                            {{ $paymentLabel }}
+                        </span>
+                    </div>
                 </div>
 
                 <ul class="order-items">
                     @foreach ($order->items as $item)
                         <li>
-                            {{ $item->menu_name }} <span class="mono">(x{{ $item->qty }})</span>
-                            — <span class="mono">Rp {{ number_format($item->subtotal, 0, ',', '.') }}</span>
+                            <span class="item-name">{{ $item->menu_name }} <span class="muted">&times; {{ $item->qty }}</span></span>
+                            <span class="item-price mono">Rp {{ number_format($item->subtotal, 0, ',', '.') }}</span>
                         </li>
                     @endforeach
                 </ul>
 
                 @if ($order->notes)
-                    <div style="font-size: 12px; color: var(--crimson); font-weight: 600; margin-bottom: 10px;">
-                        Note: {{ $order->notes }}
+                    <div class="order-note">
+                        <i class="fa-regular fa-note-sticky" aria-hidden="true"></i>
+                        <span>{{ $order->notes }}</span>
                     </div>
                 @endif
 
+                @if ($order->status === 'Cancelled' && $order->cancelled_reason)
+                    <div class="cancel-reason">
+                        <i class="fa-solid fa-ban" aria-hidden="true"></i>
+                        <span>Cancelled: {{ $order->cancelled_reason }}@if ($order->cancelled_at) &middot; {{ $order->cancelled_at->format('d M Y, H:i') }}@endif</span>
+                    </div>
+                @endif
+
+                @if ($timeline->isNotEmpty())
+                    <div class="order-timeline" aria-label="Order status history">
+                        @foreach ($timeline as $event)
+                            <div class="timeline-row is-done">
+                                <span class="timeline-dot" aria-hidden="true"></span>
+                                <div class="timeline-body">
+                                    <strong>{{ $event->status }}</strong>
+                                    <span>{{ $event->note ?: 'Status updated.' }} &middot; {{ $event->created_at->format('d M Y, H:i') }}</span>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
+
+                <div class="order-extras">
+                    @if ($proofUrl)
+                        <a href="{{ $proofUrl }}" target="_blank" rel="noopener" title="Open payment proof">
+                            <img src="{{ $proofUrl }}" alt="Payment proof for {{ $order->order_code }}" class="proof-thumb" loading="lazy">
+                        </a>
+                    @endif
+
+                    @if ($order->payment_status === 'paid')
+                        <span class="proof-note"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Payment verified{{ $order->paid_at ? ' on ' . $order->paid_at->format('d M Y, H:i') : '' }}.</span>
+                    @elseif ($order->payment_status === 'refunded')
+                        <span class="proof-note"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Payment refunded.</span>
+                    @elseif ($order->payment_status === 'pending_verification')
+                        <span class="proof-note"><i class="fa-solid fa-hourglass-half" aria-hidden="true"></i> Proof uploaded &mdash; waiting for the canteen owner to verify.</span>
+                    @elseif ($canUploadProof)
+                        <form action="{{ route('orders.payment-proof', $order) }}" method="POST" enctype="multipart/form-data" class="proof-form">
+                            @csrf
+                            <input type="file" name="payment_proof" accept="image/jpeg,image/png,image/webp" required aria-label="Payment proof image">
+                            <button type="submit" class="btn btn-outline btn-sm">
+                                <i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i> Upload proof
+                            </button>
+                        </form>
+                    @endif
+
+                    <form action="{{ route('orders.reorder', $order) }}" method="POST">
+                        @csrf
+                        <button type="submit" class="btn btn-outline btn-sm">
+                            <i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Reorder
+                        </button>
+                    </form>
+                </div>
+
                 <div class="order-footer">
-                    <span>Total Payment</span>
+                    <span>Total</span>
                     <span class="mono">Rp {{ number_format($order->total_price, 0, ',', '.') }}</span>
                 </div>
-            </div>
+            </article>
         @empty
             <div class="card">
-                <p style="font-size: 14px; color: var(--muted);">
-                    You have no pre-orders yet. Go back to the menu to start an order.
-                </p>
+                <div class="empty-state">
+                    <i class="fa-solid fa-receipt" aria-hidden="true"></i>
+                    <strong>No pre-orders yet</strong>
+                    Pick a canteen and build your first order.
+                </div>
             </div>
         @endforelse
     </div>
-</body>
-</html>
+@endsection
+
+@push('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const feedUrl = @json(route('orders.feed'));
+        let lastSignature = null;
+
+        async function pollOrderFeed() {
+            try {
+                const response = await fetch(feedUrl, {
+                    headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                    credentials: 'same-origin'
+                });
+                const data = await response.json();
+
+                if (!data.authenticated) {
+                    return;
+                }
+
+                if (lastSignature !== null && lastSignature !== data.signature) {
+                    window.location.reload();
+                    return;
+                }
+
+                lastSignature = data.signature;
+            } catch (error) {
+                // Keep the page usable when a poll briefly fails.
+            }
+        }
+
+        if (feedUrl) {
+            pollOrderFeed();
+            window.setInterval(pollOrderFeed, 15000);
+            document.addEventListener('visibilitychange', function () {
+                if (!document.hidden) {
+                    pollOrderFeed();
+                }
+            });
+        }
+    });
+</script>
+@endpush

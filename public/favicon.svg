@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="CampusBites">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#BE123C"/>
+      <stop offset="1" stop-color="#580C18"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" fill="url(#bg)"/>
+  <path d="M25 25c0-3.4 2.2-4.4 2.2-7.6M32 25c0-3.4 2.2-4.4 2.2-7.6M39 25c0-3.4 2.2-4.4 2.2-7.6"
+        fill="none" stroke="#FBBF24" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M13 30h38c0 12.2-8.5 20-19 20s-19-7.8-19-20z" fill="#FFF7F8"/>
+  <path d="M11.5 30h41" fill="none" stroke="#FBBF24" stroke-width="4" stroke-linecap="round"/>
+  <ellipse cx="32" cy="51.5" rx="9" ry="2.2" fill="#2B060B" opacity=".28"/>
+</svg>
