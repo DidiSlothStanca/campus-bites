@@ -6,7 +6,12 @@
 <style>
     /* Hero */
     .hero {
-        background: var(--brand-deep);
+        position: relative;
+        overflow: hidden;
+        isolation: isolate;
+        background:
+            radial-gradient(circle at 82% 18%, rgba(251, 191, 36, 0.14), transparent 38%),
+            linear-gradient(135deg, var(--brand-dark) 0%, var(--brand-deep) 55%, var(--brand-mid) 100%);
         border: 1px solid var(--brand-mid);
         border-radius: 8px;
         padding: clamp(22px, 4vw, 32px);
@@ -16,6 +21,75 @@
         align-items: center;
         color: var(--header-text);
         margin-bottom: 28px;
+    }
+
+    .hero > :not(.hero-wave) {
+        position: relative;
+        z-index: 2;
+    }
+
+    .hero::before {
+        content: "";
+        position: absolute;
+        width: clamp(220px, 30vw, 380px);
+        aspect-ratio: 1;
+        top: -36%;
+        right: -5%;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(251, 191, 36, 0.20), transparent 68%);
+        pointer-events: none;
+        animation: heroGlow 13s ease-in-out infinite alternate;
+    }
+
+    .hero::after {
+        content: "";
+        position: absolute;
+        width: clamp(100px, 14vw, 170px);
+        aspect-ratio: 1;
+        left: 42%;
+        bottom: -72px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 50%;
+        pointer-events: none;
+        animation: heroBubble 17s ease-in-out infinite alternate;
+    }
+
+    .hero-wave {
+        position: absolute;
+        left: 0;
+        bottom: -1px;
+        z-index: 1;
+        width: 200%;
+        height: 38px;
+        color: rgba(255, 255, 255, 0.075);
+        pointer-events: none;
+        animation: heroWave 14s linear infinite;
+    }
+
+    @keyframes heroWave {
+        from { transform: translateX(0); }
+        to { transform: translateX(-50%); }
+    }
+
+    @keyframes heroGlow {
+        from { transform: translate3d(0, 0, 0) scale(1); opacity: 0.75; }
+        to { transform: translate3d(-18px, 20px, 0) scale(1.12); opacity: 1; }
+    }
+
+    @keyframes heroBubble {
+        from { transform: translate3d(0, 0, 0) scale(1); }
+        to { transform: translate3d(22px, -18px, 0) scale(1.08); }
+    }
+
+    @media (max-width: 720px) {
+        .hero-wave { height: 26px; }
+        .hero::after { left: auto; right: 12%; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .hero-wave,
+        .hero::before,
+        .hero::after { animation: none; }
     }
 
     .hero .eyebrow { color: var(--gold-bright); }
@@ -1137,6 +1211,10 @@
                     You can change this again before checkout.
                 </p>
             </div>
+
+            <svg class="hero-wave" viewBox="0 0 2880 60" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                <path fill="currentColor" d="M0,30 C180,58 360,2 540,30 C720,58 900,2 1080,30 C1260,58 1380,8 1440,30 C1620,58 1800,2 1980,30 C2160,58 2340,2 2520,30 C2700,58 2820,8 2880,30 L2880,60 L0,60 Z"></path>
+            </svg>
         </section>
 
         <section class="section-block">

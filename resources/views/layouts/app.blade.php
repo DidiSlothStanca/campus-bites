@@ -60,6 +60,13 @@
             --brand-dark: #2B060B;
             --brand-deep: #580C18;
             --brand-mid: #881337;
+
+            --ambient-rose: rgba(190, 18, 60, 0.10);
+            --ambient-gold: rgba(217, 119, 6, 0.10);
+            --ambient-rose-soft: rgba(136, 19, 55, 0.06);
+            --ambient-ring: rgba(136, 19, 55, 0.10);
+            --ambient-ring-soft: rgba(180, 83, 9, 0.10);
+
             --header-bg: #2B060B;
             --header-text: #FFFDFC;
             --header-soft: #F5DFE3;
@@ -115,6 +122,13 @@
             --brand-dark: #180A0E;
             --brand-deep: #3A0A13;
             --brand-mid: #9F1239;
+
+            --ambient-rose: rgba(251, 113, 133, 0.11);
+            --ambient-gold: rgba(251, 191, 36, 0.08);
+            --ambient-rose-soft: rgba(190, 18, 60, 0.14);
+            --ambient-ring: rgba(251, 113, 133, 0.16);
+            --ambient-ring-soft: rgba(251, 191, 36, 0.14);
+
             --header-bg: #180A0E;
             --header-text: #FFF5F6;
             --header-soft: #D9BCC1;
@@ -148,7 +162,11 @@
 
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;
-            background: var(--bg-main);
+            background-color: var(--bg-main);
+            background-image:
+                radial-gradient(circle at 12% 10%, var(--ambient-rose-soft), transparent 35%),
+                radial-gradient(circle at 88% 85%, var(--ambient-gold), transparent 35%);
+            background-attachment: fixed;
             color: var(--ink);
             font-size: 15px;
             line-height: 1.55;
@@ -357,6 +375,168 @@
         .theme-icon-dark { display: none; }
         [data-theme="dark"] .theme-icon-light { display: none; }
         [data-theme="dark"] .theme-icon-dark { display: inline-block; }
+
+        /* ---------- Ambient background ---------- */
+        .cb-ambient {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            overflow: hidden;
+            pointer-events: none;
+            contain: strict;
+        }
+
+        .cb-orb {
+            position: absolute;
+            display: block;
+            border-radius: 50%;
+            opacity: 0.85;
+            will-change: transform;
+            animation: cbOrbFloat 24s ease-in-out infinite alternate;
+        }
+
+        .cb-orb--rose {
+            background:
+                radial-gradient(circle at 32% 26%, var(--ambient-rose), transparent 58%),
+                radial-gradient(circle at 70% 74%, var(--ambient-rose-soft), transparent 64%);
+        }
+
+        .cb-orb--gold {
+            background:
+                radial-gradient(circle at 34% 28%, var(--ambient-gold), transparent 58%),
+                radial-gradient(circle at 68% 72%, var(--ambient-rose-soft), transparent 66%);
+        }
+
+        .cb-orb--soft { background: radial-gradient(circle at 38% 32%, var(--ambient-rose-soft), transparent 72%); }
+
+        .cb-orb--ring {
+            background: transparent;
+            border: 1px solid var(--ambient-ring);
+            opacity: 0.65;
+        }
+
+        .cb-orb--ring-gold { border-color: var(--ambient-ring-soft); }
+
+        .cb-orb--ring::after {
+            content: "";
+            position: absolute;
+            inset: 16%;
+            border: 1px solid var(--ambient-ring);
+            border-radius: inherit;
+            opacity: 0.65;
+        }
+
+        .cb-orb--ring-gold::after { border-color: var(--ambient-ring-soft); }
+
+        .cb-orb--1 {
+            width: clamp(210px, 25vw, 360px);
+            aspect-ratio: 1;
+            top: 7%;
+            left: -12%;
+            --dx: 28px;
+            --dy: -32px;
+            --scale: 1.08;
+            animation-duration: 26s;
+        }
+
+        .cb-orb--2 {
+            width: clamp(170px, 21vw, 300px);
+            aspect-ratio: 1;
+            top: 24%;
+            right: -12%;
+            --dx: -24px;
+            --dy: 30px;
+            --scale: 1.05;
+            animation-duration: 30s;
+            animation-delay: -7s;
+        }
+
+        .cb-orb--3 {
+            width: clamp(160px, 20vw, 280px);
+            aspect-ratio: 1;
+            top: 52%;
+            left: -11%;
+            --dx: 18px;
+            --dy: -22px;
+            --scale: 1.12;
+            animation-duration: 34s;
+            animation-delay: -12s;
+        }
+
+        .cb-orb--4 {
+            width: clamp(130px, 16vw, 220px);
+            aspect-ratio: 1;
+            right: -9%;
+            bottom: -6%;
+            --dx: -20px;
+            --dy: -24px;
+            --scale: 1.06;
+            animation-duration: 27s;
+            animation-delay: -4s;
+        }
+
+        .cb-orb--5 {
+            width: clamp(120px, 15vw, 210px);
+            aspect-ratio: 1;
+            top: 42%;
+            right: 5%;
+            --dx: 12px;
+            --dy: 18px;
+            --scale: 1.04;
+            animation-duration: 38s;
+            animation-delay: -15s;
+        }
+
+        .cb-orb--6 {
+            width: clamp(90px, 11vw, 150px);
+            aspect-ratio: 1;
+            left: 6%;
+            bottom: 14%;
+            --dx: -14px;
+            --dy: -16px;
+            --scale: 1.03;
+            animation-duration: 32s;
+            animation-delay: -9s;
+        }
+
+        @keyframes cbOrbFloat {
+            from { transform: translate3d(0, 0, 0) scale(1); }
+            to { transform: translate3d(var(--dx, 20px), var(--dy, -24px), 0) scale(var(--scale, 1.06)); }
+        }
+
+        #main,
+        .site-footer {
+            position: relative;
+            z-index: 1;
+        }
+
+        .flash-wrap { position: relative; z-index: 2; }
+
+        @media (max-width: 900px) {
+            .cb-orb--5 { display: none; }
+        }
+
+        @media (max-width: 720px) {
+            body { background-attachment: scroll; }
+            .cb-ambient { opacity: 0.65; }
+            .cb-orb--4,
+            .cb-orb--6 { display: none; }
+            .cb-orb--1 { left: -22%; }
+            .cb-orb--2 { right: -20%; }
+        }
+
+        @media (max-width: 480px) {
+            .cb-ambient { opacity: 0.5; }
+            .cb-orb--3 { display: none; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .cb-orb { animation: none; }
+        }
+
+        @media print {
+            .cb-ambient { display: none; }
+        }
 
         /* ---------- Layout ---------- */
         .container {
@@ -691,6 +871,15 @@
     @stack('styles')
 </head>
 <body class="@yield('body-class')">
+    <div class="cb-ambient" aria-hidden="true">
+        <span class="cb-orb cb-orb--rose cb-orb--1"></span>
+        <span class="cb-orb cb-orb--gold cb-orb--2"></span>
+        <span class="cb-orb cb-orb--soft cb-orb--3"></span>
+        <span class="cb-orb cb-orb--gold cb-orb--4"></span>
+        <span class="cb-orb cb-orb--ring cb-orb--5"></span>
+        <span class="cb-orb cb-orb--ring cb-orb--ring-gold cb-orb--6"></span>
+    </div>
+
     @php
         $navCart = session('cart', []);
         $navItemCount = collect($navCart)->sum('qty');
