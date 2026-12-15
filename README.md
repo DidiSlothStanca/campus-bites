@@ -101,6 +101,10 @@
 
    Open `http://127.0.0.1:8000`.
 
+## Deployment
+
+Panduan deploy ke **Render + Supabase** ada di [`DEPLOY.md`](DEPLOY.md).
+
 ## Demo Accounts
 
 ### Canteen Owners
