@@ -1,0 +1,14 @@
+Cara menjalankan lagi
+$ cd /home/didi/Tugas_B_Ing/kantin-bites
+$ /opt/lampp/bin/php artisan serve
+
+Link: http://127.0.0.1:8000.
+
+Akun demo
+- Owner: http://127.0.0.1:8000/owner/login
+- Username: kantin-pojok, kantin-bu-lilik, kantin-family, atau kantin-pakde
+- Password: canteen123
+- Student: http://127.0.0.1:8000/student/login — isi nama, NIM, dan password (akun otomatis dibuat saat login pertama).
+
+Kalau mau pakai MySQL/XAMPP
+sudo /opt/lampp/lampp start
